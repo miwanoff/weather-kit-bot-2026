@@ -69,3 +69,123 @@ function sendMessage($chatId, $text, $keyboard = null)
 
     return telegram('sendMessage', $data);
 }
+
+function getAnswer($text)
+{
+    $text = mb_strtolower(trim($text), 'UTF-8');
+    $text = rtrim($text, "!? .");
+
+    $answers = [
+        'привіт' => [
+            'Привіт! 👋',
+            'Вітаю! Радий тебе бачити!',
+            'О, привіт! Як настрій?'
+        ],
+        'добрий день' => [
+            'Вітаю!',
+            'Гарного дня!'
+        ],
+        'як справи' => [
+            'Чудово! А в тебе?',
+            'Все добре! Готовий до нових запитань.'
+        ],
+        'хто ти' => [
+            'Я WeatherBot, твій помічник.'
+        ],
+        'що ти вмієш' => [
+            'Можу спілкуватися та показувати меню.'
+        ],
+        'дякую' => [
+            'Будь ласка!',
+            'Радий допомогти!',
+            'Звертайся ще!'
+        ],
+        'бувай' => [
+            'До нових зустрічей!',
+            'Гарного дня!'
+        ]
+    ];
+
+    if (isset($answers[$text])) {
+        $variants = $answers[$text];
+
+        return $variants[array_rand($variants)];
+    }
+
+    return 'Вибач, я поки не знаю відповіді.';
+}
+
+function mainMenu()
+{
+    return [
+        'keyboard' => [
+            ['🌤 Погода', '💬 Як справи?'],
+            ['🤖 Хто ти?', 'ℹ️ Допомога']
+        ],
+        'resize_keyboard' => true
+    ];
+}
+
+function weatherMenu()
+{
+    return [
+        'keyboard' => [
+            ['Київ', 'Харків'],
+            ['Львів', 'Одеса'],
+            ['← Головне меню']
+        ],
+        'resize_keyboard' => true
+    ];
+}
+
+function getWeather($lat, $lon)
+{
+    if (!is_numeric($lat) || !is_numeric($lon) ||
+        $lat < -90 || $lat > 90 ||
+        $lon < -180 || $lon > 180) {
+        throw new RuntimeException('Некоректні координати');
+    }
+
+    $params = [
+        'lat' => round((float) $lat, 2),
+        'lon' => round((float) $lon, 2),
+        'appid' => WEATHER_API_KEY,
+        'units' => 'metric',
+        'lang' => 'ua'
+    ];
+
+    $url = 'https://api.openweathermap.org/data/2.5/weather?'
+         . http_build_query($params);
+
+    $weather = requestJson($url);
+
+    if ((int) ($weather['cod'] ?? 0) !== 200 ||
+        !isset(
+            $weather['main']['temp'],
+            $weather['main']['feels_like'],
+            $weather['main']['humidity'],
+            $weather['wind']['speed'],
+            $weather['weather'][0]['description']
+        )) {
+        throw new RuntimeException('Дані погоди недоступні');
+    }
+
+    return $weather;
+}
+
+function formatWeather($weather, $place)
+{
+    $temperature = $weather['main']['temp'];
+    $feelsLike = $weather['main']['feels_like'];
+    $humidity = $weather['main']['humidity'];
+    $wind = $weather['wind']['speed'];
+    $description = $weather['weather'][0]['description'];
+
+    return "🌤 Погода: {$place}\n\n"
+         . "{$description}\n\n"
+         . "🌡 Температура: {$temperature} °C\n"
+         . "🧥 Відчувається як: {$feelsLike} °C\n"
+         . "💧 Вологість: {$humidity} %\n"
+         . "💨 Вітер: {$wind} м/с\n\n"
+         . "Дані: OpenWeather — https://openweathermap.org/";
+}
