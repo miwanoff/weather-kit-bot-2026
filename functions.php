@@ -189,3 +189,22 @@ function formatWeather($weather, $place)
          . "💨 Вітер: {$wind} м/с\n\n"
          . "Дані: OpenWeather — https://openweathermap.org/";
 }
+
+function sendWeather($chatId, $lat, $lon, $place)
+{
+    try {
+        $weather = getWeather($lat, $lon);
+        $text = formatWeather($weather, $place);
+    } catch (RuntimeException $e) {
+        error_log('Не вдалося отримати дані OpenWeather');
+
+        sendMessage(
+            $chatId,
+            'Не вдалося отримати погоду. Спробуй пізніше.',
+            weatherMenu()
+        );
+        return;
+    }
+
+    sendMessage($chatId, $text, weatherMenu());
+}
