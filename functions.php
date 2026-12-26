@@ -128,14 +128,29 @@ function mainMenu()
 
 function weatherMenu()
 {
-    return [
+    // return [
+    //     'keyboard' => [
+    //         ['Київ', 'Харків'],
+    //         ['Львів', 'Одеса'],
+    //         ['← Головне меню']
+    //     ],
+    //     'resize_keyboard' => true
+    // ];
+     return [
         'keyboard' => [
             ['Київ', 'Харків'],
             ['Львів', 'Одеса'],
+            [
+                [
+                    'text' => '📍 Моя геолокація',
+                    'request_location' => true
+                ]
+            ],
             ['← Головне меню']
         ],
         'resize_keyboard' => true
     ];
+
 }
 
 function getWeather($lat, $lon)
@@ -186,8 +201,8 @@ function formatWeather($weather, $place)
          . "🌡 Температура: {$temperature} °C\n"
          . "🧥 Відчувається як: {$feelsLike} °C\n"
          . "💧 Вологість: {$humidity} %\n"
-         . "💨 Вітер: {$wind} м/с\n\n"
-         . "Дані: OpenWeather — https://openweathermap.org/";
+         . "💨 Вітер: {$wind} м/с\n\n";
+        //  . "Дані: OpenWeather — https://openweathermap.org/";
 }
 
 function sendWeather($chatId, $lat, $lon, $place)
